@@ -1,1 +1,32 @@
-# noorak-app.github.io
+# نورك / Noor’k
+
+تطبيق كلام حلو وتشجيع، عربي وإنجليزي. اللينك: https://noorak-app.github.io/
+
+An encouragement web app (Arabic and English) that installs to the phone's home screen.
+
+## Handover notes
+
+- **No build step.** The whole app is `index.html` (HTML, CSS and plain JavaScript). GitHub Pages serves the `main` branch, so a push to `main` goes live.
+- **Publish** with `./publish.sh "what changed"`. It stamps a new version in `index.html` and `version.txt`, which is how installed phones notice an update and refresh themselves.
+
+| Path | What it is |
+|---|---|
+| `index.html` | The app |
+| `c/` | Page a card link opens; it passes the card on to the app |
+| `terms/` | Terms and Conditions, with the data policy |
+| `sw.js` | Offline support. Raise the cache name when icons or fonts change |
+| `icons/`, `fonts/`, `manifest.webmanifest` | Logo, fonts, install details |
+
+### How it works
+
+- Everything a person saves stays on their phone, in `localStorage` under `kelma-helwa`.
+- «انقل بياناتي» in نوري copies that data as text to paste on another phone or address. Account details are left out.
+- Text supports gender: `{m|f|group}` for the receiver and `[m|f]` for the sender.
+- `AR.R` and `EN.R` are the card templates. They must stay in the same order in both languages. Add templates at the end rather than editing existing ones, because sent card links refer to the ready text.
+- Interface text is Arabic; `UI` maps each Arabic string to its English.
+
+### Services
+
+- **Firebase** (free plan): Firestore holds card reactions in `r/{id}` and signed-in profiles in `u/{uid}`. Access is controlled by the Firestore rules in the Firebase console.
+- **Google sign-in**: every address the app runs on must be listed under *Authorized redirect URIs* of the Web client in Google Cloud, with its final `/`.
+- The Firebase web key and the client ID in `index.html` are public identifiers. Never put the client secret, a service-account file, a password or a token in this repository: it is public.
