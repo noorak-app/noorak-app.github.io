@@ -15,6 +15,7 @@ An encouragement web app (Arabic and English) that installs to the phone's home 
 | `c/` | Page a card link opens; it passes the card on to the app |
 | `terms/` | Terms and Conditions, with the data policy |
 | `sw.js` | Offline support. Raise the cache name when icons or fonts change |
+| `server/` | Copies of the Firestore rules and of the notification server (they run elsewhere, not from here) |
 | `icons/`, `fonts/`, `manifest.webmanifest` | Logo, fonts, install details |
 
 ### How it works
@@ -28,5 +29,7 @@ An encouragement web app (Arabic and English) that installs to the phone's home 
 ### Services
 
 - **Firebase** (free plan): Firestore holds card reactions in `r/{id}` and signed-in profiles in `u/{uid}`. Access is controlled by the Firestore rules in the Firebase console.
+- **Cards between accounts** («ناسي»): `k/{uid}` holds a person's invite key, `f/{uid}/w/{friend}` says who may send to them, `m/{uid}/in` holds the cards they received, `p/{uid}/d` holds their devices' notification addresses. After changing `server/firestore.rules`, publish it by hand in the Firebase console.
+- **Notifications**: `server/notify-worker.js` runs as a Cloudflare Worker with one secret, `VAPID`. The app finds it through `PUSH` in `index.html`; while `PUSH` is empty, the notification controls are hidden.
 - **Google sign-in**: every address the app runs on must be listed under *Authorized redirect URIs* of the Web client in Google Cloud, with its final `/`.
 - The Firebase web key and the client ID in `index.html` are public identifiers. Never put the client secret, a service-account file, a password or a token in this repository: it is public.

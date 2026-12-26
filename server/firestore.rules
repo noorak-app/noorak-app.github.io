@@ -1,0 +1,84 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function own(u) { return request.auth != null && request.auth.uid == u; }
+    function isId(x) { return x.matches('^[A-Za-z0-9]{22}$'); }
+    function text(v, most) { return v is string && v.size() <= most; }
+    function num(v, most) { return v is int && v >= -1 && v <= most; }
+    // "who" may send cards to "to"
+    function linked(to, who) { return exists(/databases/$(database)/documents/f/$(to)/w/$(who)); }
+
+    // Reaction to a card
+    match /r/{id} {
+      allow get: if true;
+      allow create, update: if isId(id)
+        && request.resource.data.keys().hasOnly(['e'])
+        && request.resource.data.e is int
+        && request.resource.data.e >= 0 && request.resource.data.e <= 3;
+    }
+
+    // Profile
+    match /u/{uid} {
+      allow get, delete: if own(uid);
+      allow create, update: if own(uid)
+        && request.resource.data.keys().hasOnly(['n','g','a','c','j','m','p','b'])
+        && text(request.resource.data.n, 30)
+        && request.resource.data.g is bool
+        && num(request.resource.data.a, 4)
+        && num(request.resource.data.c, 1000)
+        && text(request.resource.data.j, 40)
+        && num(request.resource.data.m, 4)
+        && num(request.resource.data.p, 100000)
+        && num(request.resource.data.b, 7);
+    }
+
+    // Invite key: only its owner can read it, an invite link carries it
+    match /k/{uid} {
+      allow get, delete: if own(uid);
+      allow create, update: if own(uid)
+        && request.resource.data.keys().hasOnly(['k'])
+        && isId(request.resource.data.k);
+    }
+
+    // f/{uid}/w/{who}: "who" may send cards to uid
+    match /f/{uid}/w/{who} {
+      allow get, delete: if own(uid) || own(who);
+      allow list: if own(uid);
+      allow create: if uid != who
+        && request.resource.data.keys().hasOnly(['n','k'])
+        && text(request.resource.data.n, 30)
+        && text(request.resource.data.k, 22)
+        && (own(uid) || (own(who) && request.resource.data.k
+            == get(/databases/$(database)/documents/k/$(uid)).data.k));
+      allow update: if own(uid)
+        && request.resource.data.keys().hasOnly(['n','k'])
+        && text(request.resource.data.n, 30)
+        && text(request.resource.data.k, 22);
+    }
+
+    // Cards received inside the app
+    match /m/{uid}/in/{id} {
+      allow read, delete: if own(uid);
+      allow create: if request.auth != null && isId(id)
+        && request.resource.data.keys().hasOnly(['f','n','d','t'])
+        && request.resource.data.f == request.auth.uid
+        && text(request.resource.data.n, 30)
+        && text(request.resource.data.d, 5000)
+        && request.resource.data.t == request.time
+        && linked(uid, request.auth.uid);
+    }
+
+    // Notification addresses of a person's devices
+    match /p/{uid}/d/{device} {
+      allow read: if own(uid) || (request.auth != null && linked(uid, request.auth.uid));
+      allow delete: if own(uid);
+      allow create, update: if own(uid) && isId(device)
+        && request.resource.data.keys().hasOnly(['e','p','a','l'])
+        && text(request.resource.data.e, 1500)
+        && text(request.resource.data.p, 200)
+        && text(request.resource.data.a, 100)
+        && text(request.resource.data.l, 2);
+    }
+  }
+}
