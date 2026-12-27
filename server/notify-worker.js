@@ -1,6 +1,6 @@
 // Noor'k notifications: a small Cloudflare Worker.
 // It holds one secret, VAPID, set in the Cloudflare dashboard. Never put its value in this file or in the repository.
-// LATER, an optional KV namespace, holds notifications for scheduled cards; a cron trigger (*/5 * * * *) sends them.
+// CARDS, a D1 database, holds notifications for scheduled cards; a cron trigger (* * * * *) sends them every minute.
 // It reads Firestore with the sender's own sign-in, so the Firestore rules decide who may notify whom.
 const SITE = 'https://noorak-app.github.io';
 const DB = 'https://firestore.googleapis.com/v1/projects/noor-k-b87db/databases/(default)/documents';
@@ -59,6 +59,9 @@ async function push(subs, data, env) {
   return sent.reduce((a, b) => a + b, 0);
 }
 
+// Makes the table the first time it is needed
+const table = async env => { await env.CARDS.batch(['CREATE TABLE IF NOT EXISTS later (id TEXT PRIMARY KEY, at INTEGER, v TEXT)', 'CREATE INDEX IF NOT EXISTS due ON later (at)'].map(q => env.CARDS.prepare(q))); };
+
 export default {
   async fetch(req, env) {
     const path = new URL(req.url).pathname, H = { 'Access-Control-Allow-Origin': SITE, 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'GET, POST', 'Cache-Control': 'no-store' };
@@ -66,7 +69,7 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: H });
     if (!env.VAPID) return path === '/' ? setup() : say('not ready', 503);
     if (path === '/key') return say(pub(env.VAPID));
-    if (!['/send', '/later'].includes(path) || req.method !== 'POST') return say('Noor’k notifications: ready\nScheduled cards: ' + (env.LATER ? 'ready' : 'off'));
+    if (!['/send', '/later'].includes(path) || req.method !== 'POST') return say('Noor’k notifications: ready\nScheduled cards: ' + (env.CARDS ? 'ready, every minute' : 'off'));
     let b, from;
     const auth = req.headers.get('Authorization') || '';
     try {
@@ -76,15 +79,16 @@ export default {
     const later = path === '/later', { to, k, id, at, x } = b || {}, now = Date.now();
     if (![to, from].every(v => typeof v === 'string' && /^[A-Za-z0-9]{1,128}$/.test(v))) return say('bad request', 400);
     if (later ? !/^[A-Za-z0-9]{22}$/.test(id) || !Number.isInteger(at) || at < now - 864e5 || at > now + 32e9 : !['c', 'r'].includes(k)) return say('bad request', 400);
-    if (later && !env.LATER) return say('off', 503);
+    if (later && !env.CARDS) return say('off', 503);
     // Firestore checks the sign-in itself; without a connection both reads are refused
     const read = p => fetch(DB + p, { headers: { Authorization: auth } });
-    // Sorted by time; the sender is part of the name, so no one can cancel someone else's
-    const name = later && `${String(at).padStart(14, '0')}|${from}|${id}`;
+    // The sender is part of the key, so no one can cancel someone else's
+    const key = `${from}|${id}`;
     if (later && x) {
       // Their own invite key can only be read with a valid sign-in, so this proves who is asking
       if (!(await read(`/k/${from}`)).ok) return say('not signed in', 403);
-      await env.LATER.delete(name);
+      await table(env);
+      await env.CARDS.prepare('DELETE FROM later WHERE id = ?').bind(key).run();
       return say('cancelled');
     }
     const link = await read(`/f/${to}/w/${from}`);
@@ -94,17 +98,20 @@ export default {
     if (!list.ok) return say('not connected', 403);
     const subs = ((await list.json()).documents || []).map(({ fields: f }) => ({ e: f.e.stringValue, p: f.p.stringValue, a: f.a.stringValue, l: f.l?.stringValue }));
     if (!later) return say(String(await push(subs, { k, n }, env)));
-    if (subs.length) await env.LATER.put(name, JSON.stringify({ n, subs }), { expiration: Math.floor(Math.max(at, now) / 1000) + 172800 });
+    if (subs.length) {
+      await table(env);
+      await env.CARDS.prepare('INSERT OR REPLACE INTO later (id, at, v) VALUES (?, ?, ?)').bind(key, at, JSON.stringify({ n, subs })).run();
+    }
     return say('scheduled');
   },
-  // Every five minutes: send what is due, oldest first
+  // Every minute: take what is due, oldest first, and send it
   async scheduled(event, env) {
-    if (!env.LATER || !env.VAPID) return;
-    const due = (await env.LATER.list({ limit: 10 })).keys.filter(k => Number(k.name.split('|')[0]) <= Date.now());
-    for (const { name } of due) {
-      const v = await env.LATER.get(name, 'json');
-      await env.LATER.delete(name);
-      if (v) await push(v.subs, { k: 'c', n: v.n }, env);
+    if (!env.CARDS || !env.VAPID) return;
+    await table(env);
+    const { results } = await env.CARDS.prepare('DELETE FROM later WHERE id IN (SELECT id FROM later WHERE at <= ? ORDER BY at LIMIT 15) RETURNING v').bind(Date.now() + 5000).all();
+    for (const { v } of results) {
+      const { n, subs } = JSON.parse(v);
+      await push(subs, { k: 'c', n }, env);
     }
   }
 };
