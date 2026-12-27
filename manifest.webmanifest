@@ -28,5 +28,31 @@
    "type": "image/png",
    "purpose": "maskable"
   }
+ ],
+ "categories": [
+  "lifestyle",
+  "social"
+ ],
+ "shortcuts": [
+  {
+   "name": "ابعت كارت",
+   "url": "./#give",
+   "icons": [
+    {
+     "src": "icons/bloom-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "ناسي",
+   "url": "./#in",
+   "icons": [
+    {
+     "src": "icons/bloom-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
  ]
 }

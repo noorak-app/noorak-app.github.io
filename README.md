@@ -34,6 +34,11 @@ An encouragement web app (Arabic and English) that installs to the phone's home 
 - **Firebase** (free plan): Firestore holds card reactions in `r/{id}` and signed-in profiles in `u/{uid}`. Access is controlled by the Firestore rules in the Firebase console.
 - **Cards between accounts** («ناسي»): `k/{uid}` holds a person's invite key, `f/{uid}/w/{friend}` says who may send to them, `m/{uid}/in` holds the cards they received, `p/{uid}/d` holds their devices' notification addresses. After changing `server/firestore.rules`, publish it by hand in the Firebase console.
 - **Scheduled cards**: a card in `m/{uid}/in` with a time in `a` stays hidden in the receiver's app until then. Controlled by `LATER` in `index.html`; it needs the current `server/firestore.rules`, and the Worker needs a D1 binding named `CARDS` and the cron `* * * * *` for the notification.
+- **Reports**: a reported card lands in `x/{card id}` (`f` is the account that sent it, `w` the reason 0-3). Review them in the Firebase console. The button shows only while `REPORT` in `index.html` is true and needs the current rules.
 - **Notifications**: `server/notify-worker.js` runs as a Cloudflare Worker with one secret, `VAPID`. The app finds it through `PUSH` in `index.html`; while `PUSH` is empty, the notification controls are hidden.
 - **Google sign-in**: every address the app runs on must be listed under *Authorized redirect URIs* of the Web client in Google Cloud, with its final `/`.
 - The Firebase web key and the client ID in `index.html` are public identifiers. Never put the client secret, a service-account file, a password or a token in this repository: it is public.
+
+## Rights
+
+All rights reserved. See `LICENSE`.

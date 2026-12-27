@@ -75,6 +75,19 @@ service cloud.firestore {
         && linked(uid, request.auth.uid);
     }
 
+    // Report about a card the reporter really received. Read only in the Firebase console
+    match /x/{id} {
+      allow create: if request.auth != null && isId(id)
+        && request.resource.data.keys().hasOnly(['r','f','n','d','w','t'])
+        && request.resource.data.r == request.auth.uid
+        && text(request.resource.data.n, 30)
+        && text(request.resource.data.d, 5000)
+        && request.resource.data.w is int
+        && request.resource.data.w >= 0 && request.resource.data.w <= 3
+        && request.resource.data.t == request.time
+        && get(/databases/$(database)/documents/m/$(request.auth.uid)/in/$(id)).data.f == request.resource.data.f;
+    }
+
     // Notification addresses of a person's devices
     match /p/{uid}/d/{device} {
       allow read: if own(uid) || (request.auth != null && linked(uid, request.auth.uid));
