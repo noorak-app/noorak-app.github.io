@@ -20,7 +20,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="app-version" content="20261227195953">
+<meta name="app-version" content="20261227201215">
 <meta name="theme-color" content="#ffd23f">
 <style>
 :root{color-scheme:light;--sky:#ffd23f;--pane:#fffaf0;--ink:#3b1030;--soft:#ffe9a6;--h1:#ff8552;--h2:#f0506e;--orb:#fff6d8;--act:#b81f4a;--on:#fff;--line:#3b103033}
@@ -470,7 +470,7 @@ let PING=[['نور الصبح ليك',[
 ['تصبح{|ي} على خير','يومك خلص، والحكاية لسه مكمّلة.']]]];
 let EMO=[['❤️','حب','وصل حبك! وكلمة حلوة ليك{|ي} كمان ❤️'],['😀','مبسوط','يا رب دايمًا! ضحكتك دي هي المكسب.'],['💪','جامد','هو ده! {كمّل|كمّلي} على كده.'],['🙏','الحمد لله','الحمد لله دايمًا. ربنا يكتب لك الخير.'],['😔','مش أحسن حاجة','ولا يهمك، بتعدي. ولو في حاجة شاغلاك، يمكن تلاقي حكاية شبهها في «نوّرني».']];
 const ic=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-let view='home',mood='low',idx=0,turns=[],cat=-1,tale=-1,tm;for(const k of['plans','notes','seen','later','sent'])if(!Array.isArray(s[k]))s[k]=[];
+let hd=history.state?.h|0,goT=0,view='home',mood='low',idx=0,turns=[],cat=-1,tale=-1,tm;for(const k of['plans','notes','seen','later','sent'])if(!Array.isArray(s[k]))s[k]=[];
 const pool=()=>mood==='own'?s.mine:M[mood][2]||[];
 const cur=()=>mood==='own'?s.mine[idx]||'':tx(pool()[idx]||'');
 // أشكال التطبيق: [الاسم، عربي، إنجليزي، غامق، الألوان بترتيب LV، الرسمة]
@@ -556,7 +556,11 @@ function theme(){const n=isNight(),c=clockNight(),k=look()||BASE[+n],R=document.
  pick('langs',[[false,'العربية'],[true,'English']],en,setLang);
  pick('sex',[[false,L('بصيغة المذكر')],[true,L('بصيغة المؤنث')]],!!s.girl,v=>{s.girl=v;save();later2();theme();draw();thread();if(given&&$('text').value===given){given=say();$('text').value=given;card()}})}
 function pick(id,o,v,f){const z=[...$(id).children];if(z.length&&z.length===o.length&&z.every((b,i)=>b.textContent===o[i][1])){z.forEach((b,i)=>{b.onclick=()=>f(o[i][0]);b.setAttribute('aria-pressed',o[i][0]===v)});return}$(id).replaceChildren(...o.map(([k,t])=>{const b=el('button',{className:'b',textContent:t,onclick:()=>f(k)});b.setAttribute('aria-pressed',k===v);return b}))}
-function go(v){if(v==='home'&&view!=='home')fresh();view=v;for(const i of['home','word','tell','give','mine','athar','ppl'])$(i).hidden=i!==v;$('scroll').scrollTop=0;draw();if(v==='give')showBg()}
+function go(v){if(v==='home'&&view!=='home')fresh();view=v;for(const i of['home','word','tell','give','mine','athar','ppl'])$(i).hidden=i!==v;$('scroll').scrollTop=0;draw();if(v==='give')showBg();trail()}
+// زرار الرجوع بتاع الموبايل: كل صفحة بترجع للي فوقها، ومن الرئيسية بيخرج. h في history.state = عمق الصفحة
+const UP={word:'home',tell:'home',give:'home',mine:'home',athar:'mine',ppl:'mine'},deep=v=>v==='home'?0:1+deep(UP[v]);
+function trail(){if(goT)return;const d=deep(view);while(hd<d)history.pushState({h:++hd},'');if(d<hd){const n=d-hd;goT=setTimeout(()=>{goT=0;hd=history.state?.h|0},1500);history.go(n)}}
+addEventListener('popstate',e=>{hd=e.state?.h|0;if(goT){clearTimeout(goT);goT=0;return trail()}const o=document.querySelectorAll('dialog[open]');if(o.length){const D=o[o.length-1];D.oncancel?.();D.close();return trail()}let v=view;while(deep(v)>hd)v=UP[v];v===view?trail():go(v)});
 function toast(t,undo){clearTimeout(tm);$('toast').firstChild.textContent=t;$('toast').lastChild.hidden=!undo;$('toast').lastChild.onclick=()=>{undo();$('toast').hidden=true};$('toast').hidden=false;tm=setTimeout(()=>$('toast').hidden=true,5000)}
 function items(id,key,empty){$(id).replaceChildren(...(s[key].length?s[key].map((t,i)=>el('li',{},el('span',{textContent:t}),el('button',{className:'b',textContent:L('امسح'),ariaLabel:L('امسح: ')+t,onclick:()=>{s[key].splice(i,1);save();if(mood==='own')idx=0;draw();toast(L('اتمسحت.'),()=>{s[key].splice(i,0,t);save();draw()})}}))):[el('li',{textContent:empty})]))}
 function draw(){about();glow();acct();badges();asked();arrived();ppl();syncNet();pullRx();$('tag').checked=s.tag!==false;$('giveh').textContent=tx(L('{نوّر|نوّري} يوم حد'));laters();
@@ -624,7 +628,7 @@ function readLink(d){try{const id=d.slice(0,22),[f,to,from,...r]=unpack(d.slice(
  return text&&BG[b]?{id,en:f[0]==='1',all:f[1]==='2',bg:b,to:to.slice(0,30),from:from.slice(0,30),text:text.slice(0,900)}:null}catch(e){return null}}
 const MINE=[['نوّر يومي','Made my day'],['لمس قلبي','Touched my heart'],['ضحّكني','Made me laugh'],['أثّر فيا','Moved me']];
 let gotCard=null;
-function openGot(){const m=location.hash.match(/^#c=([\w-]+)$/);if(!m)return;history.replaceState(null,'',location.pathname);showGot(readLink(m[1]))}
+function openGot(){const m=location.hash.match(/^#c=([\w-]+)$/);if(!m)return;history.replaceState({h:hd},'',location.pathname);showGot(readLink(m[1]))}
 function showGot(G,pal){const A=(a,e)=>(G?G.en:en)?e:a;if(!G){toast(A('اللينك ده ناقص أو اتغيّر. اطلب من اللي بعته يبعته تاني.','This link is incomplete. Ask the sender to send it again.'));return}
  gotCard=G;const D=$('got'),K=$('react'),shut=v=>{stay();D.close();gotCard=null;if(v)go(v)};let back;const stay=()=>{clearTimeout(back);$('gotback')?.remove()};D.dir=G.en?'ltr':'rtl';D.lang=G.en?'en':'ar';$('goth').textContent=pal||G.from?A('كارت ليك من ','A card for you from ')+(pal?.n||G.from||A('حد بيحبك','someone who loves you')):A('وصلك كارت','You’ve got a card');
  paintCard(G);document.fonts?.ready?.then(()=>gotCard===G&&paintCard(G));LOGO.decode?.().then(()=>gotCard===G&&paintCard(G)).catch(()=>{});$('gotpic').setAttribute('aria-label',(G.to?G.to+A('، ',', '):'')+G.text);
@@ -701,7 +705,7 @@ function acct(){const on=!!(KEY&&CID),a=s.acct,B=(t,f,c='b')=>el('button',{type:
 // جوجل بترجّع إثبات الدخول في الرابط بعد #، وبنتأكد إنه رد على طلبنا إحنا (state وnonce)
 const GK='noork-g',HOME=()=>new URL('./',location.href.split(/[?#]/)[0]).href;
 function google(k){const g={k,st:newId(),n:newId(),t:Date.now()};localStorage.setItem(GK,JSON.stringify(g));location.assign('https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:CID,redirect_uri:HOME(),response_type:'id_token',scope:'openid email',state:g.st,nonce:g.n,...(k==='del'?{login_hint:s.acct.email}:{prompt:'select_account'})}))}
-async function backG(){const q=new URLSearchParams(location.hash.slice(1));if(!q.has('state')||!(q.has('id_token')||q.has('error')))return;history.replaceState(null,'',location.pathname);let g;try{g=JSON.parse(localStorage.getItem(GK));localStorage.removeItem(GK)}catch(e){}
+async function backG(){const q=new URLSearchParams(location.hash.slice(1));if(!q.has('state')||!(q.has('id_token')||q.has('error')))return;history.replaceState({h:hd},'',location.pathname);let g;try{g=JSON.parse(localStorage.getItem(GK));localStorage.removeItem(GK)}catch(e){}
  const t=q.get('id_token');if(!t||!KEY)return;go('mine');toast(L('ثواني...'));
  try{const c=JSON.parse(decodeURIComponent(escape(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))));if(!g||g.st!==q.get('state')||g.n!==c.nonce||Date.now()-g.t>9e5)throw 0;
   const old=s.acct,j=await idt('signInWithIdp',{postBody:'id_token='+encodeURIComponent(t)+'&providerId=google.com',requestUri:HOME(),returnSecureToken:true,returnIdpCredential:true});
@@ -714,7 +718,9 @@ const net=()=>{const u=s.acct?.uid;if(!u)return null;if(s.net?.uid!==u)s.net={ui
 const db=async(m,p,b)=>{const r=await fetch(DB+p,{method:m,headers:{Authorization:'Bearer '+await token(),...(b?{'Content-Type':'application/json'}:{})},...(b?{body:JSON.stringify(b)}:{}),signal:AbortSignal.timeout(15e3)});if(r.status===404)return null;if(!r.ok)throw Object.assign(Error('DB'),{st:r.status});return r.json()};
 const palName=x=>net()?.pals.find(p=>p.id===x.f)?.n||x.n||L('حد بيحبك'),last=d=>d.name.split('/').pop();
 async function list(p){const o=[];let q='';do{const j=await db('GET',p+'?pageSize=300'+(q&&'&pageToken='+encodeURIComponent(q)));o.push(...(j?.documents||[]));q=j?.nextPageToken||''}while(q);return o}
-let netAt=0,palAt=0,netBusy=0;
+let netAt=0,palAt=0,netBusy=0,wantIn=0;
+// جاي من تنبيه: بعد أول تحديث ناجح، افتح أحدث كارت ما اتفتحش
+const fromNote=h=>{go(h==='#in'?'ppl':'athar');if(h==='#in')wantIn=Date.now();lastSync=0;syncNet(1);pullRx()},wantCard=()=>{const w=wantIn;wantIn=0;const x=unread()[0];if(x&&Date.now()-w<6e4&&!$('got').open)openIn(x)};
 let dueT;const dueSoon=()=>{clearTimeout(dueT);const l=[...(net()?.got||[]).filter(x=>x.w),...(net()?.sch||[])].map(x=>x.at),d=Math.min(...l)-Date.now();if(l.length&&d<36e5)dueT=setTimeout(()=>syncNet(1),Math.max(d,0)+1500)};
 async function syncNet(force){const N=net();if(!N||!((s.acct.c|0)>1)||document.hidden||netBusy||!force&&Date.now()-netAt<2e4)return;netBusy=1;netAt=Date.now();
  try{if(force||Date.now()-palAt>6e5){N.pals=(await list('/f/'+N.uid+'/w')).map(d=>({id:last(d),n:d.fields.n?.stringValue||L('حد بيحبك')}));palAt=Date.now();if(!N.k)await inviteKey()}
@@ -723,7 +729,7 @@ async function syncNet(force){const N=net();if(!N||!((s.acct.c|0)>1)||document.h
   // كارت بميعاد: مستخبي لحد ميعاده، وبنتأكد إن اللي بعته ما لغاهوش
   for(const x of N.got.filter(x=>x.w&&x.at<=Date.now())){N.got=N.got.filter(y=>y!==x);if(await db('GET','/m/'+N.uid+'/in/'+x.id)){delete x.w;fresh.push(x)}}
   N.got=[...wait,...N.got.filter(x=>x.w),...N.got.filter(x=>!x.w)];
-  if(fresh.length){N.got=[...N.got.filter(x=>x.w),...[...fresh,...N.got.filter(x=>!x.w)].slice(0,60)];bar(fresh.length===1?L('وصلك كارت من ')+palName(fresh[0]):L('وصلك كروت جديدة: ')+fresh.length.toLocaleString(en?'en':'ar-EG'),()=>fresh.length===1?openIn(fresh[0]):go('ppl'))}relSch();save();ppl();bell();if($('how2').open&&$('wayin').dataset.n!==String(N.pals.length))wayin();pushKeep()}
+  if(fresh.length){N.got=[...N.got.filter(x=>x.w),...[...fresh,...N.got.filter(x=>!x.w)].slice(0,60)];if(!wantIn)bar(fresh.length===1?L('وصلك كارت من ')+palName(fresh[0]):L('وصلك كروت جديدة: ')+fresh.length.toLocaleString(en?'en':'ar-EG'),()=>fresh.length===1?openIn(fresh[0]):go('ppl'))}relSch();save();ppl();bell();if($('how2').open&&$('wayin').dataset.n!==String(N.pals.length))wayin();if(wantIn)wantCard();pushKeep()}
  catch(e){}finally{netBusy=0;dueSoon()}}
 function openIn(x){const G=readLink(x.id+x.d);x.o=1;save();ppl();bell();showGot(G,{id:x.f,n:palName(x),x})}
 async function inviteKey(){const N=net();const f=(await db('GET','/k/'+N.uid))?.fields;N.k=f?.k?.stringValue||'';if(!N.k){const k=newId();await db('PATCH','/k/'+N.uid,{fields:{k:SV(k)}});N.k=k}save()}
@@ -731,7 +737,7 @@ const inviteLink=()=>HOME()+'#add='+net().k+'.'+s.acct.uid+'.'+pack((s.name||'')
 const readAdd=t=>{const m=t.match(/#add=([A-Za-z0-9]{22})\.([A-Za-z0-9]{1,128})\.([\w-]*)z(?![\w-])/);if(!m)return null;try{return{k:m[1],uid:m[2],n:unpack(m[3]).replace(/\s+/g,' ').trim().slice(0,30),t:Date.now()}}catch(e){return null}};
 const AK='noork-add';
 function pend(){let x;try{x=JSON.parse(localStorage.getItem(AK))}catch(e){}if(!x||Date.now()-x.t>18e5)return;if($('join').open)$('join').addEventListener('close',()=>setTimeout(pend),{once:true});else addPal(x)}
-function openNet(){const x=location.hash;if(x==='#give'){history.replaceState(null,'',location.pathname);return go('give')}if(x==='#new'){history.replaceState(null,'',location.pathname);go('home');return news(1)}if(x==='#in'||x==='#athar'){history.replaceState(null,'',location.pathname);go(x==='#in'?'ppl':'athar');syncNet(1);return}if(!x.startsWith('#add='))return;const a=readAdd(x);history.replaceState(null,'',location.pathname);if(!a)return toast(L('اللينك ده مش دعوة من نورك. انسخه كامل وجرّب تاني.'));addPal(a)}
+function openNet(){const x=location.hash;if(x==='#give'){history.replaceState({h:hd},'',location.pathname);return go('give')}if(x==='#new'){history.replaceState({h:hd},'',location.pathname);go('home');return news(1)}if(x==='#in'||x==='#athar'){history.replaceState({h:hd},'',location.pathname);fromNote(x);return}if(!x.startsWith('#add='))return;const a=readAdd(x);history.replaceState({h:hd},'',location.pathname);if(!a)return toast(L('اللينك ده مش دعوة من نورك. انسخه كامل وجرّب تاني.'));addPal(a)}
 addEventListener('hashchange',openNet);
 // نافذة صغيرة مشتركة: عنوان وكلام وزراير
 function sheet(title,...n){const D=$('join');D.replaceChildren(el('h2',{id:'joinh',tabIndex:-1,autofocus:true,style:'outline:0',textContent:title}),...n,el('button',{type:'button',className:'lnk',textContent:L('رجوع'),onclick:()=>D.close()}));if(!D.open)D.showModal();return D}
@@ -806,7 +812,7 @@ function pushBox(){if(!PUSH)return[];const on=s.pushOn===s.acct.uid&&canPush&&No
  if(Notification.permission==='denied')return B(PP('التنبيهات مقفولة من إعدادات الموبايل. افتحها لنورك من الإعدادات وارجع هنا.'));
  if(on){const c=el('input',{type:'checkbox',id:'newson',checked:!s.nonews});c.onchange=()=>{s.nonews=!c.checked;save();newsSub(c.checked,s.did)};return B(PP('التنبيهات شغالة على الجهاز ده.'),el('div',{className:'tagrow'},c,el('label',{htmlFor:'newson',textContent:L('عرّفني كمان لما نورك يتحدّث')})),BB('وقّفها',async()=>{await pushOff().catch(()=>{});ppl();toast(L('التنبيهات وقفت.'))}))}
  const g=BB('شغّل التنبيهات',async()=>{g.disabled=true;E.textContent='';try{if(await Notification.requestPermission()!=='granted')return ppl();await pushSave(1);ppl();toast(L('التنبيهات اشتغلت.'))}catch(e){E.textContent=ERR();g.disabled=false}},'b main');return B(PP('التنبيه هيقول اسم اللي بعت بس، من غير كلام الكارت.'),g,E)}
-navigator.serviceWorker?.addEventListener('message',e=>{if(e.data==='#new'){go('home');news((s.nw|0)>=NEWS.id)}else if(e.data==='net'){lastSync=0;syncNet(1);pullRx()}else if(e.data==='#in'||e.data==='#athar'){go(e.data==='#in'?'ppl':'athar');lastSync=0;syncNet(1);pullRx()}});
+navigator.serviceWorker?.addEventListener('message',e=>{if(e.data==='#new'){go('home');news((s.nw|0)>=NEWS.id)}else if(e.data==='net'){lastSync=0;syncNet(1);pullRx()}else if(e.data==='#in'||e.data==='#athar')fromNote(e.data)});
 async function wipe(){await newsSub(false);const N=net(),del=[...(await list('/f/'+N.uid+'/w')).flatMap(d=>[d.name,PRE+'/f/'+last(d)+'/w/'+N.uid]),...(await list('/m/'+N.uid+'/in')).map(d=>d.name),...(await list('/p/'+N.uid+'/d')).map(d=>d.name),...(N.sch||[]).map(x=>PRE+'/m/'+x.to+'/in/'+x.id),PRE+'/k/'+N.uid];delete s.pushOn;for(let i=0;i<del.length;i+=400)await db('POST',':commit',{writes:del.slice(i,i+400).map(n=>({delete:n}))})}
 let pasteT='';
 function ppl(){const N=net(),u=unread(),when=t=>new Date(t).toLocaleDateString(en?'en-GB':'ar-EG',{weekday:'long',day:'numeric',month:'long'}),C=$('pplcard');C.hidden=!KEY;
@@ -1398,7 +1404,7 @@ h?.snapshot?.(()=>({view,mood,idx,turns,cat,tale,bg,rel,occ,her,f:F.map(i=>$(i).
 const start=d=>{words();$('pname').value=$('from').value=s.name||'';if(d&&R[d.rel]){rel=d.rel;occ=R[rel][1][d.occ]?d.occ:0;her=d.her==='all'?'all':!!d.her;if(!has(R[rel][1][occ]))her=!her&&'all'}given=say();$('text').value=given;if(!(d&&BG[d.bg]))bg=R[rel][1][occ][1];if(d&&M[d.mood]&&d.view){mood=d.mood;idx=d.idx|0;if(Array.isArray(d.turns))turns=d.turns;if(CATS[d.cat])cat=d.cat;if(TALES[d.tale])tale=d.tale;if(BG[d.bg])bg=d.bg;d.f?.forEach((v,i)=>{if(F[i])$(F[i]).value=v})}theme();thread();loadFace();gifts();card();fresh();go(d&&M[d.mood]&&$(d.view)?d.view:'home')};
 if(s.nw==null&&s.px==null&&s.pn==null&&!s.name&&!s.acct)s.nw=NEWS.id;
 h?.ready?h.ready(start):start(h?.data);openGot();openNet();backG();newsT??=setTimeout(news,900);try{if(sessionStorage.moved){delete sessionStorage.moved;go('mine');toast(L('بياناتك وصلت. أهلًا بيك في بيتك الجديد!'))}}catch(e){}let tick=0;setInterval(()=>{tick++;ping();laters();asked();if(tick%(s.pushOn?5:2)===0)syncNet();if(tick%4===0)pullRx();if(!s.theme||s.theme==='auto')theme()},6e4);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){fresh();ping();laters();asked();syncNet();pullRx()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){fresh();ping();laters();asked();syncNet(wantIn);pullRx()}});
 }</script><script>{
 // تطبيق الموبايل: الشغل من غير نت، ولون شريط الموبايل حسب الصباحي والمسائي
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(g=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)g.update().catch(()=>{})})).catch(()=>{});
