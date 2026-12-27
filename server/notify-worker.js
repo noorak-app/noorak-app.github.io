@@ -1,5 +1,6 @@
 // Noor'k notifications: a small Cloudflare Worker.
 // It holds one secret, VAPID, set in the Cloudflare dashboard. Never put its value in this file or in the repository.
+// LATER, an optional KV namespace, holds notifications for scheduled cards; a cron trigger (*/5 * * * *) sends them.
 // It reads Firestore with the sender's own sign-in, so the Firestore rules decide who may notify whom.
 const SITE = 'https://noorak-app.github.io';
 const DB = 'https://firestore.googleapis.com/v1/projects/noor-k-b87db/databases/(default)/documents';
@@ -45,6 +46,19 @@ async function setup() {
     { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY' } });
 }
 
+// Sends one notification to a person's devices; returns how many were accepted
+async function push(subs, data, env) {
+  const sent = await Promise.all(subs.map(async f => {
+    try {
+      const u = new URL(f.e);
+      if (u.protocol !== 'https:' || u.port || !HOSTS.test(u.hostname)) return 0;
+      const r = await fetch(f.e, { method: 'POST', redirect: 'manual', headers: { TTL: '259200', Urgency: 'high', 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', Authorization: await vapid(f.e, env.VAPID) }, body: await seal(JSON.stringify({ ...data, l: f.l }), f.p, f.a) });
+      return r.ok ? 1 : 0;
+    } catch (x) { return 0; }
+  }));
+  return sent.reduce((a, b) => a + b, 0);
+}
+
 export default {
   async fetch(req, env) {
     const path = new URL(req.url).pathname, H = { 'Access-Control-Allow-Origin': SITE, 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'GET, POST', 'Cache-Control': 'no-store' };
@@ -52,29 +66,45 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: H });
     if (!env.VAPID) return path === '/' ? setup() : say('not ready', 503);
     if (path === '/key') return say(pub(env.VAPID));
-    if (path !== '/send' || req.method !== 'POST') return say('Noor’k notifications: ready');
-    let to, k, from;
+    if (!['/send', '/later'].includes(path) || req.method !== 'POST') return say('Noor’k notifications: ready\nScheduled cards: ' + (env.LATER ? 'ready' : 'off'));
+    let b, from;
     const auth = req.headers.get('Authorization') || '';
     try {
-      ({ to, k } = await req.json());
+      b = await req.json();
       from = JSON.parse(atob(auth.slice(7).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub;
     } catch (e) { return say('bad request', 400); }
-    if (![to, from].every(x => typeof x === 'string' && /^[A-Za-z0-9]{1,128}$/.test(x)) || !['c', 'r'].includes(k)) return say('bad request', 400);
+    const later = path === '/later', { to, k, id, at, x } = b || {}, now = Date.now();
+    if (![to, from].every(v => typeof v === 'string' && /^[A-Za-z0-9]{1,128}$/.test(v))) return say('bad request', 400);
+    if (later ? !/^[A-Za-z0-9]{22}$/.test(id) || !Number.isInteger(at) || at < now - 864e5 || at > now + 32e9 : !['c', 'r'].includes(k)) return say('bad request', 400);
+    if (later && !env.LATER) return say('off', 503);
     // Firestore checks the sign-in itself; without a connection both reads are refused
     const read = p => fetch(DB + p, { headers: { Authorization: auth } });
+    // Sorted by time; the sender is part of the name, so no one can cancel someone else's
+    const name = later && `${String(at).padStart(14, '0')}|${from}|${id}`;
+    if (later && x) {
+      // Their own invite key can only be read with a valid sign-in, so this proves who is asking
+      if (!(await read(`/k/${from}`)).ok) return say('not signed in', 403);
+      await env.LATER.delete(name);
+      return say('cancelled');
+    }
     const link = await read(`/f/${to}/w/${from}`);
     if (!link.ok) return say('not connected', 403);
     const n = (await link.json()).fields?.n?.stringValue || '';
     const list = await read(`/p/${to}/d?pageSize=10`);
     if (!list.ok) return say('not connected', 403);
-    const sent = await Promise.all(((await list.json()).documents || []).map(async ({ fields: f }) => {
-      try {
-        const e = f.e.stringValue, u = new URL(e);
-        if (u.protocol !== 'https:' || u.port || !HOSTS.test(u.hostname)) return 0;
-        const r = await fetch(e, { method: 'POST', redirect: 'manual', headers: { TTL: '259200', Urgency: 'high', 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', Authorization: await vapid(e, env.VAPID) }, body: await seal(JSON.stringify({ k, n, l: f.l?.stringValue }), f.p.stringValue, f.a.stringValue) });
-        return r.ok ? 1 : 0;
-      } catch (x) { return 0; }
-    }));
-    return say(String(sent.reduce((a, b) => a + b, 0)));
+    const subs = ((await list.json()).documents || []).map(({ fields: f }) => ({ e: f.e.stringValue, p: f.p.stringValue, a: f.a.stringValue, l: f.l?.stringValue }));
+    if (!later) return say(String(await push(subs, { k, n }, env)));
+    if (subs.length) await env.LATER.put(name, JSON.stringify({ n, subs }), { expiration: Math.floor(Math.max(at, now) / 1000) + 172800 });
+    return say('scheduled');
+  },
+  // Every five minutes: send what is due, oldest first
+  async scheduled(event, env) {
+    if (!env.LATER || !env.VAPID) return;
+    const due = (await env.LATER.list({ limit: 10 })).keys.filter(k => Number(k.name.split('|')[0]) <= Date.now());
+    for (const { name } of due) {
+      const v = await env.LATER.get(name, 'json');
+      await env.LATER.delete(name);
+      if (v) await push(v.subs, { k: 'c', n: v.n }, env);
+    }
   }
 };

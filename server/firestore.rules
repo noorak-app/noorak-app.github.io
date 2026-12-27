@@ -59,9 +59,15 @@ service cloud.firestore {
 
     // Cards received inside the app
     match /m/{uid}/in/{id} {
-      allow read, delete: if own(uid);
+      allow read: if own(uid);
+      // The sender may take a card back, which is how a scheduled one is cancelled
+      allow delete: if own(uid) || (request.auth != null && resource.data.f == request.auth.uid);
       allow create: if request.auth != null && isId(id)
-        && request.resource.data.keys().hasOnly(['f','n','d','t'])
+        && request.resource.data.keys().hasOnly(['f','n','d','t','a'])
+        // "a": show it at this time, up to a year ahead
+        && (!('a' in request.resource.data) || (request.resource.data.a is timestamp
+          && request.resource.data.a > request.time
+          && request.resource.data.a < request.time + duration.value(370, 'd')))
         && request.resource.data.f == request.auth.uid
         && text(request.resource.data.n, 30)
         && text(request.resource.data.d, 5000)
