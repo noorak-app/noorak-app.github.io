@@ -37,6 +37,7 @@ An encouragement web app (Arabic and English) that installs to the phone's home 
 - **Reports**: a reported card lands in `x/{card id}` (`f` is the account that sent it, `w` the reason 0-3). Review them in the Firebase console. The button shows only while `REPORT` in `index.html` is true and needs the current rules.
 - **Notifications**: `server/notify-worker.js` runs as a Cloudflare Worker with one secret, `VAPID`. The app finds it through `PUSH` in `index.html`; while `PUSH` is empty, the notification controls are hidden.
 - **Google sign-in**: every address the app runs on must be listed under *Authorized redirect URIs* of the Web client in Google Cloud, with its final `/`.
+- **Android app** (`noorak.app`): a Trusted Web Activity made with PWABuilder that opens this site, so web updates reach it without a new upload. `.well-known/assetlinks.json` lists the certificate fingerprints allowed to open it full screen: the upload key now, and Google's app signing key once Play Console shows it. The keystore stays with the owner, never here.
 - The Firebase web key and the client ID in `index.html` are public identifiers. Never put the client secret, a service-account file, a password or a token in this repository: it is public.
 
 ## Rights

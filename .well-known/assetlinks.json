@@ -1,0 +1,14 @@
+[
+ {
+  "relation": [
+   "delegate_permission/common.handle_all_urls"
+  ],
+  "target": {
+   "namespace": "android_app",
+   "package_name": "noorak.app",
+   "sha256_cert_fingerprints": [
+    "69:62:00:93:40:AC:79:FF:38:E8:A3:9C:B4:FE:69:8C:D1:CF:0F:AD:4B:41:BE:AC:0A:98:8E:91:B2:10:E6:CA"
+   ]
+  }
+ }
+]
