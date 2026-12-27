@@ -46,21 +46,55 @@ async function setup() {
     { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY' } });
 }
 
-// Sends one notification to a person's devices; returns how many were accepted
-async function push(subs, data, env) {
-  const sent = await Promise.all(subs.map(async f => {
-    try {
-      const u = new URL(f.e);
-      if (u.protocol !== 'https:' || u.port || !HOSTS.test(u.hostname)) return 0;
-      const r = await fetch(f.e, { method: 'POST', redirect: 'manual', headers: { TTL: '259200', Urgency: 'high', 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', Authorization: await vapid(f.e, env.VAPID) }, body: await seal(JSON.stringify({ ...data, l: f.l }), f.p, f.a) });
-      return r.ok ? 1 : 0;
-    } catch (x) { return 0; }
-  }));
-  return sent.reduce((a, b) => a + b, 0);
+// Sends one notification to one device; returns the push service's status, 0 if it could not be sent
+async function push1(f, data, env) {
+  try {
+    const u = new URL(f.e);
+    if (u.protocol !== 'https:' || u.port || !HOSTS.test(u.hostname)) return 0;
+    const r = await fetch(f.e, { method: 'POST', redirect: 'manual', headers: { TTL: '259200', Urgency: 'high', 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', Authorization: await vapid(f.e, env.VAPID) }, body: await seal(JSON.stringify({ ...data, l: f.l }), f.p, f.a) });
+    return r.status;
+  } catch (x) { return 0; }
 }
+// Sends to all of a person's devices; returns how many were accepted
+const push = async (subs, data, env) => (await Promise.all(subs.map(f => push1(f, data, env)))).filter(c => c >= 200 && c < 300).length;
 
 // Makes the table the first time it is needed
-const table = async env => { await env.CARDS.batch(['CREATE TABLE IF NOT EXISTS later (id TEXT PRIMARY KEY, at INTEGER, v TEXT)', 'CREATE INDEX IF NOT EXISTS due ON later (at)'].map(q => env.CARDS.prepare(q))); };
+const table = async env => { await env.CARDS.batch(['CREATE TABLE IF NOT EXISTS later (id TEXT PRIMARY KEY, at INTEGER, v TEXT)', 'CREATE INDEX IF NOT EXISTS due ON later (at)', 'CREATE TABLE IF NOT EXISTS subs (id TEXT PRIMARY KEY, who TEXT, news INTEGER, v TEXT)', 'CREATE INDEX IF NOT EXISTS old ON subs (news)', 'CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)'].map(q => env.CARDS.prepare(q))); };
+
+// A device joins or leaves the list for update news. Firestore checks the sign-in: only the person themselves can read these documents
+async function news({ on, did, id }, from, auth, env, say) {
+  if (!env.CARDS) return say('off', 503);
+  if ((on || did !== undefined) && !/^[A-Za-z0-9]{22}$/.test(did)) return say('bad request', 400);
+  const r = await fetch(DB + (on ? `/p/${from}/d/${did}` : `/k/${from}`), { headers: { Authorization: auth } });
+  if (!r.ok) return say('not signed in', 403);
+  await table(env);
+  if (!on) {
+    await (did ? env.CARDS.prepare('DELETE FROM subs WHERE id = ?').bind(`${from}|${did}`) : env.CARDS.prepare('DELETE FROM subs WHERE who = ?').bind(from)).run();
+    return say('left');
+  }
+  const f = (await r.json()).fields, v = JSON.stringify({ e: f.e.stringValue, p: f.p.stringValue, a: f.a.stringValue, l: f.l?.stringValue });
+  await env.CARDS.prepare('INSERT OR REPLACE INTO subs (id, who, news, v) VALUES (?, ?, ?, ?)').bind(`${from}|${did}`, from, Number.isInteger(id) ? id : 0, v).run();
+  return say('joined');
+}
+// When news.json on the site gets a new id, tell each device once: 15 a minute, and only between 11 am and 9 pm in Cairo
+async function tell(env, when) {
+  const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', hourCycle: 'h23' }).format(when));
+  if (hour < 11 || hour > 20) return;
+  const db = env.CARDS;
+  if (new Date(when).getUTCMinutes() % 5 === 0) {
+    const r = await fetch(SITE + '/news.json?t=' + when);
+    const n = r.ok && await r.json();
+    if (n && Number.isInteger(n.id) && n.ar?.push && n.en?.push) await db.prepare("INSERT OR REPLACE INTO meta (k, v) VALUES ('news', ?)").bind(JSON.stringify({ id: n.id, ar: n.ar.push, en: n.en.push })).run();
+  }
+  const m = (await db.prepare("SELECT v FROM meta WHERE k = 'news'").all()).results[0];
+  if (!m) return;
+  const n = JSON.parse(m.v);
+  const { results } = await db.prepare('UPDATE subs SET news = ?1 WHERE id IN (SELECT id FROM subs WHERE news < ?1 LIMIT 15) RETURNING id, v').bind(n.id).all();
+  await Promise.all(results.map(async ({ id, v }) => {
+    const f = JSON.parse(v), c = await push1(f, { k: 'n', t: f.l === 'en' ? n.en : n.ar }, env);
+    if (c === 404 || c === 410) await db.prepare('DELETE FROM subs WHERE id = ?').bind(id).run();
+  }));
+}
 
 export default {
   async fetch(req, env) {
@@ -69,13 +103,15 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: H });
     if (!env.VAPID) return path === '/' ? setup() : say('not ready', 503);
     if (path === '/key') return say(pub(env.VAPID));
-    if (!['/send', '/later'].includes(path) || req.method !== 'POST') return say('Noor’k notifications: ready\nScheduled cards: ' + (env.CARDS ? 'ready, every minute' : 'off'));
+    if (!['/send', '/later', '/news'].includes(path) || req.method !== 'POST') return say('Noor’k notifications: ready\nScheduled cards: ' + (env.CARDS ? 'ready, every minute' : 'off') + '\nUpdate news: ' + (env.CARDS ? 'ready' : 'off'));
     let b, from;
     const auth = req.headers.get('Authorization') || '';
     try {
       b = await req.json();
       from = JSON.parse(atob(auth.slice(7).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub;
     } catch (e) { return say('bad request', 400); }
+    if (typeof from !== 'string' || !/^[A-Za-z0-9]{1,128}$/.test(from)) return say('bad request', 400);
+    if (path === '/news') return news(b || {}, from, auth, env, say);
     const later = path === '/later', { to, k, id, at, x } = b || {}, now = Date.now();
     if (![to, from].every(v => typeof v === 'string' && /^[A-Za-z0-9]{1,128}$/.test(v))) return say('bad request', 400);
     if (later ? !/^[A-Za-z0-9]{22}$/.test(id) || !Number.isInteger(at) || at < now - 864e5 || at > now + 32e9 : !['c', 'r'].includes(k)) return say('bad request', 400);
@@ -113,5 +149,6 @@ export default {
       const { n, subs } = JSON.parse(v);
       await push(subs, { k: 'c', n }, env);
     }
+    if (!results.length) await tell(env, Date.now());
   }
 };

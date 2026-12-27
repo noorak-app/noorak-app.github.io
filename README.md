@@ -22,6 +22,7 @@ An encouragement web app (Arabic and English) that installs to the phone's home 
 
 - Everything a person saves stays on their phone, in `localStorage` under `kelma-helwa`.
 - «انقل بياناتي» in نوري copies that data as text to paste on another phone or address. Account details are left out.
+- **Telling people about an update:** edit `news.json` and raise its `id`, then publish. The app shows the list once to each person, and the Worker sends one notification per device between 11 am and 9 pm in Cairo. For small fixes, leave the `id` alone.
 - Text supports gender: `{m|f|group}` for the receiver and `[m|f]` for the sender.
 - `AR.R` and `EN.R` are the card templates. They must stay in the same order in both languages. Add templates at the end rather than editing existing ones, because sent card links refer to the ready text.
 - «كلام تاني» and most light messages are mixed from three sentences (`MP`, `MC`, `mix3`). Arabic there uses short marks: `%`, `$`, `^` and `&` expand to the endings for a man, a woman or a group (see `short`). Keep both languages in the same order.
