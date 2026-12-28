@@ -1,19 +1,19 @@
 {
-  "id": 3,
+  "id": 4,
   "ar": {
-    "push": "39 حكاية جديدة في نورك 🪷 عن التربية، والطموح، والعيلة، وغيرهم.",
+    "push": "نورك بقى له حكاية متحركة 🪷 ادخل شوفها واسمعها، ومعاها 39 حكاية جديدة في «نوّرني».",
     "items": [
-      "39 حكاية جديدة في «نوّرني»، وقسمين جداد: تربية الولاد، والطموح والاجتهاد.",
-      "لما تدوس على تنبيه كارت، الكارت بيفتح على طول.",
-      "الجرس بقى يجمع كل إشعاراتك في مكان واحد: الكروت، والرياكتات، والجديد في نورك."
+      "نورك بقى له حكاية متحركة بالمزيكا. دوس «تمام، شكرًا»، والزهرة هتحكيهالك.",
+      "تقدر تشوفها تاني في أي وقت من «نوري»، عند «إيه حكاية نورك؟».",
+      "وفي «نوّرني» 39 حكاية جديدة، عن تربية الولاد، والطموح، والعيلة."
     ]
   },
   "en": {
-    "push": "39 new stories in Noor’k 🪷 on raising children, ambition, family and more.",
+    "push": "Noor’k now has an animated story 🪷 Come and watch it, plus 39 new stories in “Light my way”.",
     "items": [
-      "39 new stories in “Light my way”, with two new topics: Raising children, and Ambition and effort.",
-      "Tapping a card notification now opens the card itself.",
-      "The bell now gathers all your notifications in one place: cards, reactions and what’s new."
+      "Noor’k now has its own animated story, with music. Tap “Got it” and the lotus will tell it to you.",
+      "Watch it again anytime from “My light”, under “What is Noor’k about?”.",
+      "And “Light my way” has 39 new stories, on raising children, ambition and family."
     ]
   }
 }

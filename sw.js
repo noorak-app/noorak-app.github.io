@@ -1,5 +1,5 @@
 // غيّر الرقم لما ملف غير index.html يتغيّر
-const C='noorak-v12',FILES=["./", "manifest.webmanifest", "fonts/fonts.css", "fonts/lalezar-arabic-400-normal.woff2", "fonts/lalezar-latin-400-normal.woff2", "fonts/tajawal-arabic-400-normal.woff2", "fonts/tajawal-arabic-500-normal.woff2", "fonts/tajawal-arabic-700-normal.woff2", "fonts/tajawal-latin-400-normal.woff2", "fonts/tajawal-latin-500-normal.woff2", "fonts/tajawal-latin-700-normal.woff2", "icons/bloom-192.png", "icons/bloom-apple.png", "icons/bloom-mono-96.png"];
+const C='noorak-v13',FILES=["./", "manifest.webmanifest", "fonts/fonts.css", "fonts/lalezar-arabic-400-normal.woff2", "fonts/lalezar-latin-400-normal.woff2", "fonts/tajawal-arabic-400-normal.woff2", "fonts/tajawal-arabic-500-normal.woff2", "fonts/tajawal-arabic-700-normal.woff2", "fonts/tajawal-latin-400-normal.woff2", "fonts/tajawal-latin-500-normal.woff2", "fonts/tajawal-latin-700-normal.woff2", "icons/bloom-192.png", "icons/bloom-apple.png", "icons/bloom-mono-96.png"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('noorak-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 // بيقارن رقم النسخة على الموقع بالمحفوظة، ولو اتغيّر بينزّل الصفحة الجديدة ويتأكد من رقمها قبل ما يحفظها. بيرجّع true لو المحفوظ بقى الأحدث
@@ -9,7 +9,8 @@ self.addEventListener('message',e=>{if(e.data==='fresh')e.waitUntil(fresh().then
 self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET'||new URL(q.url).origin!==location.origin||q.url.includes('version.txt')||/\/(c|terms|privacy|delete)\//.test(new URL(q.url).pathname))return;
  // الصفحة: من الموبايل على طول عشان تفتح فورًا، والنسخة الجديدة بتتجاب في الخلفية (fresh). أول مرة بس من النت
  if(q.mode==='navigate')e.respondWith((async()=>{const c=await caches.open(C),m=await c.match('./');if(m){e.waitUntil(fresh());return m}try{const r=await fetch(q.url,{cache:'no-cache'});if(r.ok)await c.put('./',r.clone());return r}catch(x){return Response.error()}})());
- else e.respondWith(caches.open(C).then(c=>c.match(q)).then(r=>r||fetch(q)))});
+ // ملفات الحكاية (story/) بتتحفظ أول ما تتحمّل، عشان تشتغل بعد كده من غير نت
+ else e.respondWith((async()=>{const c=await caches.open(C),m=await c.match(q);if(m)return m;const r=await fetch(q);if(r.status===200&&q.url.includes('/story/'))await c.put(q,r.clone()).catch(()=>{});return r})())});
 // التنبيهات: الاسم بس، من غير كلام الكارت. k=n تنبيه بتحديث لنورك
 self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(x){}const n=String(d.n||'').slice(0,30),en=d.l==='en',r=d.k==='r',w=d.k==='n',b=w?String(d.t||'').slice(0,160):r?(en?(n||'Someone')+' reacted to your card':(n||'حد')+' عمل رياكت على كارتك'):en?'You got a card'+(n?' from '+n:''):'وصلك كارت'+(n?' من '+n:'');
  e.waitUntil(Promise.all([self.registration.showNotification('Noor’k',{body:b,icon:'icons/bloom-192.png',badge:'icons/bloom-mono-96.png',lang:en?'en':'ar',dir:en?'ltr':'rtl',data:w?'#new':r?'#athar':'#in'}),self.clients.matchAll({type:'window'}).then(l=>l.forEach(c=>c.postMessage('net')))]))});
