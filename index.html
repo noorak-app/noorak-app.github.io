@@ -20,7 +20,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="app-version" content="20261228003600">
+<meta name="app-version" content="20261228005208">
 <meta name="theme-color" content="#ffd23f">
 <style>
 :root{color-scheme:light;--sky:#ffd23f;--pane:#fffaf0;--ink:#3b1030;--soft:#ffe9a6;--h1:#ff8552;--h2:#f0506e;--orb:#fff6d8;--act:#b81f4a;--on:#fff;--line:#3b103033}
@@ -800,7 +800,7 @@ let newsT;function news(again){clearTimeout(newsT);if(!again&&(s.nw|0)>=NEWS.id)
  const later=async()=>{if(done)return;done=1;if(old){s.nw=NEWS.id-1;save()}D.classList.remove('wave','tell');await wait(items.length*170+350);if(!calm)await f.animate([{opacity:1,filter:'none',transform:'none'},{opacity:.25,filter:'none',transform:'scale(.94)',offset:.22},{opacity:1,filter:'brightness(1.35) drop-shadow(0 0 22px #ffb95a)',transform:'scale(1.08)',offset:.45},{opacity:.25,filter:'none',transform:'scale(.94)',offset:.7},{opacity:1,filter:'brightness(1.35) drop-shadow(0 0 22px #ffb95a)',transform:'scale(1.08)',offset:.88},{opacity:1,filter:'none',transform:'none'}],{duration:1750,easing:'ease-in-out'}).finished.catch(()=>{});await back()};
  D.oncancel=e=>{if(!done){e.preventDefault();old?shut():later()}};D.onclose=()=>{D.replaceChildren();D.className=''}}
 // ---- حكاية نورك المتحركة: story/story.js بتتحمّل وقت ما تتعرض بس. s.sg: 1 اتعرضت، 2 وزرار «شغّلها تاني» اتقفل. بتشتغل لوحدها مرة واحدة، وبعد الجديد لو فيه جديد
-let sgT,sgP,sgOn=0;const sgLoad=()=>(sgP??=new Promise((ok,no)=>document.head.append(el('script',{src:'story/story.js?v=3',onload:()=>ok(window.NOORSAGA),onerror:no}))).catch(e=>{sgP=null;throw e})).then(a=>a.load(en).then(()=>a));
+let sgT,sgP,sgOn=0;const sgLoad=()=>(sgP??=new Promise((ok,no)=>document.head.append(el('script',{src:'story/story.js?v=4',onload:()=>ok(window.NOORSAGA),onerror:no}))).catch(e=>{sgP=null;throw e})).then(a=>a.load(en).then(()=>a));
 const sgBusy=()=>view!=='home'||document.hidden||document.querySelector('dialog[open]')||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName);
 async function saga(ask){clearTimeout(sgT);if(sgOn||!ask&&(s.sg||(s.nw|0)<NEWS.id))return;const later=()=>{sgT=setTimeout(saga,1500)};if(ask){window.NOORSAGA?.prime();go('home')}else if(sgBusy())return later();
  let a;try{a=await sgLoad()}catch(e){if(ask)toast(L('الحكاية محتاجة نت أول مرة. جرّب تاني.'));return}
