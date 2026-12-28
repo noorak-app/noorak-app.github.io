@@ -14,7 +14,7 @@ An encouragement web app (Arabic and English) that installs to the phone's home 
 | `index.html` | The app |
 | `c/` | Page a card link opens; it passes the card on to the app |
 | `terms/` | Terms and Conditions, with the data policy |
-| `story/` | The animated story (`story.js`, pictures, music). Loaded only when it plays. After changing any of its files, raise `v=1` in `index.html` and `story.js` (`Q`) and the cache name in `sw.js` |
+| `story/` | The animated story (`story.js`, pictures, music). Loaded only when it plays. After changing any of its files, raise `v=` in `index.html` and `story.js` (`Q`) and the cache name in `sw.js` |
 | `sw.js` | Opens the app from the phone at once, then checks `version.txt` and downloads the new page in the background. Raise the cache name when icons or fonts change |
 | `server/` | Copies of the Firestore rules and of the notification server (they run elsewhere, not from here) |
 | `icons/`, `fonts/`, `manifest.webmanifest` | Logo, fonts, install details |
