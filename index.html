@@ -20,7 +20,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="app-version" content="20261230200507">
+<meta name="app-version" content="20261230200943">
 <meta name="theme-color" content="#ffd23f">
 <style>
 :root{--fh:Lalezar,Tajawal,sans-serif;--fb:Tajawal,Tahoma,sans-serif;--r:24px;--ri:16px;--rb:99px;--hc:var(--ink);color-scheme:light;--sky:#ffd23f;--pane:#fffaf0;--ink:#3b1030;--soft:#ffe9a6;--h1:#ff8552;--h2:#f0506e;--orb:#fff6d8;--act:#b81f4a;--on:#fff;--line:#3b103033}
@@ -634,7 +634,7 @@ const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.res
 const APP_LINK='';
 // أثر نورك: كل كارت بيتبعت بيتسجّل على الجهاز، والمستخدم بيقول الرد اللي جاله. كارت العزاء (خلفية 16) ملوش سطر ولا سؤال
 const SOLEMN=16,tagline=()=>s.tag===false||bg===SOLEMN?'':rx(L('لو نوّرت {يومك، ابعتلي|يومِك، ابعتيلي|يومكم، ابعتولي} ✨'));
-const EMOX=false,EMOS=['😍','🙏','😭','🤗','🔥','👏','🌹','💪'],isEmo=t=>/\p{Extended_Pictographic}/u.test(t)&&/^[\p{Extended_Pictographic}\p{Emoji_Modifier}\u200d\ufe0f\u20e3\p{Regional_Indicator}\s]+$/u.test(t)&&t.length<=16;
+const EMOX=true,EMOS=['😍','🙏','😭','🤗','🔥','👏','🌹','💪'],isEmo=t=>/\p{Extended_Pictographic}/u.test(t)&&/^[\p{Extended_Pictographic}\p{Emoji_Modifier}\u200d\ufe0f\u20e3\p{Regional_Indicator}\s]+$/u.test(t)&&t.length<=16;
 const RX=[['✨','نوّر اليوم'],['❤️','لمس القلب'],['😂','ضحّك'],['🥹','أثّر']],lit=()=>s.sent.filter(x=>x.re>=0);
 const whom=x=>(x.rx?x.rx+' ':'')+(x.to?L('كارتك لـ ')+x.to:L('كارتك: ')+'«'+x.text+'»');
 function addSent(rid){if(typeof rid!=='string')rid='';const t=$('text').value.trim();if(bg===SOLEMN||!t)return;const to=$('to').value.trim(),text=t.split('\n')[0].replace(/^(.{30}\S*)\s.+$/,'$1...'),now=Date.now(),old=!rid&&s.sent.find(x=>!x.rid&&x.text===text&&x.to===to&&now-x.at<36e5);
