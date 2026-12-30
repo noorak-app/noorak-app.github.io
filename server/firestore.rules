@@ -15,7 +15,7 @@ service cloud.firestore {
       allow create, update: if isId(id)
         && request.resource.data.keys().hasOnly(['e','x'])
         // "x": any emoji. The app shows it only if it is one
-        && (!('x' in request.resource.data) || (text(request.resource.data.x, 16) && request.resource.data.x.matches('^[^ -~]+$'))))
+        && (!('x' in request.resource.data) || (text(request.resource.data.x, 16) && request.resource.data.x.matches('^[^ -~]+$')))
         && request.resource.data.e is int
         && request.resource.data.e >= 0 && request.resource.data.e <= 3;
     }
