@@ -59,7 +59,7 @@ async function push1(f, data, env) {
 const push = async (subs, data, env) => (await Promise.all(subs.map(f => push1(f, data, env)))).filter(c => c >= 200 && c < 300).length;
 
 // Makes the table the first time it is needed
-const table = async env => { await env.CARDS.batch(['CREATE TABLE IF NOT EXISTS later (id TEXT PRIMARY KEY, at INTEGER, v TEXT)', 'CREATE INDEX IF NOT EXISTS due ON later (at)', 'CREATE TABLE IF NOT EXISTS subs (id TEXT PRIMARY KEY, who TEXT, news INTEGER, v TEXT)', 'CREATE INDEX IF NOT EXISTS old ON subs (news)', 'CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)'].map(q => env.CARDS.prepare(q))); };
+const table = async env => { await env.CARDS.batch(['CREATE TABLE IF NOT EXISTS later (id TEXT PRIMARY KEY, at INTEGER, v TEXT)', 'CREATE INDEX IF NOT EXISTS due ON later (at)', 'CREATE TABLE IF NOT EXISTS subs (id TEXT PRIMARY KEY, who TEXT, news INTEGER, v TEXT)', 'CREATE INDEX IF NOT EXISTS old ON subs (news)', 'CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)', 'CREATE TABLE IF NOT EXISTS daily (id TEXT PRIMARY KEY, who TEXT, next INTEGER, slot INTEGER, v TEXT)', 'CREATE INDEX IF NOT EXISTS soon ON daily (next)'].map(q => env.CARDS.prepare(q))); };
 
 // A device joins or leaves the list for update news. Firestore checks the sign-in: only the person themselves can read these documents
 async function news({ on, did, id }, from, auth, env, say) {
@@ -69,12 +69,46 @@ async function news({ on, did, id }, from, auth, env, say) {
   if (!r.ok) return say('not signed in', 403);
   await table(env);
   if (!on) {
-    await (did ? env.CARDS.prepare('DELETE FROM subs WHERE id = ?').bind(`${from}|${did}`) : env.CARDS.prepare('DELETE FROM subs WHERE who = ?').bind(from)).run();
+    await (did ? env.CARDS.prepare('DELETE FROM subs WHERE id = ?').bind(`${from}|${did}`).run() : env.CARDS.batch(['subs', 'daily'].map(q => env.CARDS.prepare(`DELETE FROM ${q} WHERE who = ?`).bind(from))));
     return say('left');
   }
   const f = (await r.json()).fields, v = JSON.stringify({ e: f.e.stringValue, p: f.p.stringValue, a: f.a.stringValue, l: f.l?.stringValue });
   await env.CARDS.prepare('INSERT OR REPLACE INTO subs (id, who, news, v) VALUES (?, ?, ?, ?)').bind(`${from}|${did}`, from, Number.isInteger(id) ? id : 0, v).run();
   return say('joined');
+}
+// Three kind messages a day. The words are prepared on the phone; this server keeps only the times and the time zone
+function nextSlot(now, tz, t) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now).map(x => [x.type, Number(x.value)]));
+  const m = p.hour * 60 + p.minute, wait = t.map(x => (x - m + 1440) % 1440 || 1440), slot = wait.indexOf(Math.min(...wait));
+  return { slot, next: Math.floor(now / 6e4) * 6e4 + wait[slot] * 6e4 };
+}
+async function daily({ on, did, tz, t }, from, auth, env, say) {
+  if (!env.CARDS) return say('off', 503);
+  if (!/^[A-Za-z0-9]{22}$/.test(did)) return say('bad request', 400);
+  if (on) {
+    try { new Intl.DateTimeFormat('en-GB', { timeZone: tz }); } catch (e) { return say('bad request', 400); }
+    if (typeof tz !== 'string' || !Array.isArray(t) || t.length !== 3 || !t.every(x => Number.isInteger(x) && x >= 0 && x < 1440)) return say('bad request', 400);
+  }
+  // Only the person themselves can read these documents, so this proves who is asking
+  const r = await fetch(DB + (on ? `/p/${from}/d/${did}` : `/k/${from}`), { headers: { Authorization: auth } });
+  if (!r.ok) return say('not signed in', 403);
+  await table(env);
+  const id = `${from}|${did}`;
+  if (!on) { await env.CARDS.prepare('DELETE FROM daily WHERE id = ?').bind(id).run(); return say('daily off'); }
+  const f = (await r.json()).fields, { next, slot } = nextSlot(Date.now(), tz, t);
+  await env.CARDS.prepare('INSERT OR REPLACE INTO daily (id, who, next, slot, v) VALUES (?, ?, ?, ?, ?)').bind(id, from, next, slot, JSON.stringify({ e: f.e.stringValue, p: f.p.stringValue, a: f.a.stringValue, l: f.l?.stringValue, tz, t })).run();
+  return say('daily on');
+}
+// Up to 20 a minute. The next time is saved before sending, so nobody gets the same message twice. More than two hours late: skip it
+async function sayDaily(env, now) {
+  const { results } = await env.CARDS.prepare('SELECT id, next, slot, v FROM daily WHERE next <= ? ORDER BY next LIMIT 20').bind(now + 5000).all();
+  if (!results.length) return;
+  const rows = results.map(x => ({ ...x, f: JSON.parse(x.v) }));
+  await env.CARDS.batch(rows.map(x => { const n = nextSlot(now + 6e4, x.f.tz, x.f.t); return env.CARDS.prepare('UPDATE daily SET next = ?, slot = ? WHERE id = ?').bind(n.next, n.slot, x.id); }));
+  await Promise.all(rows.filter(x => now - x.next < 72e5).map(async x => {
+    const c = await push1(x.f, { k: 'd', s: x.slot }, env);
+    if (c === 404 || c === 410) await env.CARDS.prepare('DELETE FROM daily WHERE id = ?').bind(x.id).run();
+  }));
 }
 // When news.json on the site gets a new id, tell each device once: 15 a minute, and only between 11 am and 9 pm in Cairo
 async function tell(env, when) {
@@ -103,7 +137,7 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: H });
     if (!env.VAPID) return path === '/' ? setup() : say('not ready', 503);
     if (path === '/key') return say(pub(env.VAPID));
-    if (!['/send', '/later', '/news'].includes(path) || req.method !== 'POST') return say('Noor’k notifications: ready\nScheduled cards: ' + (env.CARDS ? 'ready, every minute' : 'off') + '\nUpdate news: ' + (env.CARDS ? 'ready' : 'off'));
+    if (!['/send', '/later', '/news', '/daily'].includes(path) || req.method !== 'POST') return say('Noor’k notifications: ready\nScheduled cards: ' + (env.CARDS ? 'ready, every minute' : 'off') + '\nUpdate news: ' + (env.CARDS ? 'ready' : 'off') + '\nDaily messages: ' + (env.CARDS ? 'ready' : 'off'));
     let b, from;
     const auth = req.headers.get('Authorization') || '';
     try {
@@ -112,6 +146,7 @@ export default {
     } catch (e) { return say('bad request', 400); }
     if (typeof from !== 'string' || !/^[A-Za-z0-9]{1,128}$/.test(from)) return say('bad request', 400);
     if (path === '/news') return news(b || {}, from, auth, env, say);
+    if (path === '/daily') return daily(b || {}, from, auth, env, say);
     const later = path === '/later', { to, k, id, at, x } = b || {}, now = Date.now();
     if (![to, from].every(v => typeof v === 'string' && /^[A-Za-z0-9]{1,128}$/.test(v))) return say('bad request', 400);
     if (later ? !/^[A-Za-z0-9]{22}$/.test(id) || !Number.isInteger(at) || at < now - 864e5 || at > now + 32e9 : !['c', 'r'].includes(k)) return say('bad request', 400);
@@ -149,6 +184,8 @@ export default {
       const { n, subs } = JSON.parse(v);
       await push(subs, { k: 'c', n }, env);
     }
-    if (!results.length) await tell(env, Date.now());
+    if (results.length) return;
+    await sayDaily(env, Date.now());
+    await tell(env, Date.now());
   }
 };
