@@ -1,24 +1,35 @@
 {
-  "id": 7,
-  "at": 1798750307640,
+  "id": 8,
+  "at": 1798752066703,
   "story": false,
   "ar": {
-    "push": "نورك لبس 2027 🎆 ثيم جديد، و389 تهنئة، و11 خلفية، وخطوط وألوان لكروتك.",
+    "push": "نورك لبس 2027 🎆 17 ثيم جديد، و389 تهنئة، وكروت بخطوط وألوان. ادخل اختار شكلك.",
     "items": [
-      "كروت 2027 بقى ليها 11 خلفية: القاهرة، والبلالين، والتورتة، والألعاب النارية، وغيرهم.",
-      "اكتب كارتك على ذوقك: 14 خط و15 اختيار للون، من زرار «الخط واللون».",
-      "عايز تغيّر شكل نورك؟ دوس على القمر أو الشمس. وعايز تبعت رسالة؟ دوس على الزهرة."
+      "17 ثيم جديد: خان الخليلي، وبيوت النوبة، وقاع البحر، ورحلة فضا، وبستان مانجا، وغيرهم. دوس على «غيّر الثيم» واختار.",
+      "لراس السنة 4 ثيمات مخصوص: سنة 2027، وحفلة، وتلج، ودهب."
     ]
   },
   "en": {
-    "push": "Noor’k is dressed for 2027 🎆 A new look, 389 greetings, 11 backgrounds, and fonts and colors for your cards.",
+    "push": "Noor’k is dressed for 2027 🎆 17 new themes, 389 greetings, and cards with fonts and colors. Come pick your look.",
     "items": [
-      "2027 cards now have 11 backgrounds: Cairo, balloons, a cake, fireworks and more.",
-      "Make your card yours: 14 fonts and 15 color choices, under “Font & color”.",
-      "Want to change how Noor’k looks? Tap the moon or the sun. Want to send a message? Tap the lotus."
+      "17 new themes: Khan el-Khalili, Nubian houses, under the sea, a space trip, a mango orchard and more. Tap “Change theme” and choose.",
+      "Four of them are just for New Year: 2027, party, snow and gold."
     ]
   },
   "old": [
+    {
+      "id": 7,
+      "ar": [
+        "كروت 2027 بقى ليها 11 خلفية: القاهرة، والبلالين، والتورتة، والألعاب النارية، وغيرهم.",
+        "اكتب كارتك على ذوقك: 14 خط و15 اختيار للون، من زرار «الخط واللون».",
+        "عايز تغيّر شكل نورك؟ دوس على القمر أو الشمس. وعايز تبعت رسالة؟ دوس على الزهرة."
+      ],
+      "en": [
+        "2027 cards now have 11 backgrounds: Cairo, balloons, a cake, fireworks and more.",
+        "Make your card yours: 14 fonts and 15 color choices, under “Font & color”.",
+        "Want to change how Noor’k looks? Tap the moon or the sun. Want to send a message? Tap the lotus."
+      ]
+    },
     {
       "id": 6,
       "ar": [
