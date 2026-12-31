@@ -1,22 +1,35 @@
 {
-  "id": 8,
-  "at": 1798752066703,
+  "id": 9,
+  "at": 1798753239001,
   "story": false,
   "ar": {
-    "push": "نورك لبس 2027 🎆 17 ثيم جديد، و389 تهنئة، وكروت بخطوط وألوان. ادخل اختار شكلك.",
+    "push": "اعمل شخصيتك الكرتونية من صورتك 🎨 وابعت بيها رسايلك! ومعاها 17 ثيم جديد و389 تهنئة 2027. ادخل جرّبها.",
     "items": [
-      "17 ثيم جديد: خان الخليلي، وبيوت النوبة، وقاع البحر، ورحلة فضا، وبستان مانجا، وغيرهم. دوس على «غيّر الثيم» واختار.",
-      "لراس السنة 4 ثيمات مخصوص: سنة 2027، وحفلة، وتلج، ودهب."
+      "قسم «شخصيتي» الجديد: ارفع صورتك، ونورك يرسم شخصية كرتونية قريبة منك. ظبّط الشعر والعيون واللبس لحد ما تبقى شبهك.",
+      "ابعت بيها رسايل: بتسلّم، وبتضحك، وبتبعت قلب، وبتشرب قهوة، و10 أوضاع تانية.",
+      "صورتك بتتقري على موبايلك بس، ومش بتتحفظ ولا بتتبعت لحد."
     ]
   },
   "en": {
-    "push": "Noor’k is dressed for 2027 🎆 17 new themes, 389 greetings, and cards with fonts and colors. Come pick your look.",
+    "push": "Make a cartoon character from your photo 🎨 and send messages with it! Plus 17 new themes and 389 greetings for 2027.",
     "items": [
-      "17 new themes: Khan el-Khalili, Nubian houses, under the sea, a space trip, a mango orchard and more. Tap “Change theme” and choose.",
-      "Four of them are just for New Year: 2027, party, snow and gold."
+      "New “Avatar” section: upload your photo and Noor’k draws a cartoon character close to you. Adjust the hair, eyes and clothes until it looks like you.",
+      "Send messages with it: waving, laughing, sending a heart, having coffee, and 10 more poses.",
+      "Your photo is read on your phone only. It isn’t saved or sent to anyone."
     ]
   },
   "old": [
+    {
+      "id": 8,
+      "ar": [
+        "17 ثيم جديد: خان الخليلي، وبيوت النوبة، وقاع البحر، ورحلة فضا، وبستان مانجا، وغيرهم. دوس على «غيّر الثيم» واختار.",
+        "لراس السنة 4 ثيمات مخصوص: سنة 2027، وحفلة، وتلج، ودهب."
+      ],
+      "en": [
+        "17 new themes: Khan el-Khalili, Nubian houses, under the sea, a space trip, a mango orchard and more. Tap “Change theme” and choose.",
+        "Four of them are just for New Year: 2027, party, snow and gold."
+      ]
+    },
     {
       "id": 7,
       "ar": [
