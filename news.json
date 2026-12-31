@@ -1,21 +1,23 @@
 {
-  "id": 5,
-  "at": 1798448400000,
-  "story": true,
+  "id": 6,
+  "at": 1798746015745,
+  "story": false,
   "ar": {
-    "push": "نورك بقى له حكاية متحركة 🪷 ادخل شوفها واسمعها.",
+    "push": "نورك لبس ثيم 2027 🎆 ومعاه 389 تهنئة لكل حبايبك. ادخل شوفه.",
     "items": [
-      "نورك بقى له حكاية متحركة بالمزيكا. دوس «تمام، شكرًا»، والزهرة هتحكيهالك.",
-      "تقدر تشوفها تاني في أي وقت من «حسابي»، عند «إيه حكاية نورك؟».",
-      "وفي «حكايات» 39 حكاية جديدة، عن تربية الولاد، والطموح، والعيلة."
+      "نورك لبس ثيم 2027، بألعاب نارية وزهرتك في النص. لو تحب ترجّع شكلك القديم، دوس على القمر.",
+      "في «سنة جديدة 2027» هتلاقي 389 تهنئة: للعيلة، ولحماتك، ولصحابك، وللشغل. اختار «مني» أو «إحنا سوا» أو «مننا كلنا».",
+      "ابعت تهنئتك دلوقتي، أو حدد ميعاد توصل فيه لوحدها للي متوصّلين بيك.",
+      "وفي «حِكم»، حط صور ناسك وكل واحد فيهم يقول حكمة."
     ]
   },
   "en": {
-    "push": "Noor’k now has its own animated story 🪷 Come and watch it.",
+    "push": "Noor’k is dressed for 2027 🎆 with 389 greetings for everyone you love. Come and see.",
     "items": [
-      "Noor’k now has its own animated story, with music. Tap “Got it” and the lotus will tell it to you.",
-      "Watch it again anytime from “Account”, under “What is Noor’k about?”.",
-      "And “Stories” has 39 new stories, on raising children, ambition and family."
+      "Noor’k has a 2027 look, with fireworks around your lotus. To go back to your old look, tap the moon.",
+      "“New Year 2027” has 389 greetings, for family, in-laws, friends and work. Choose “From me”, “Us together” or “From all of us”.",
+      "Send your greeting now, or set a time and it will reach the people connected to you by itself.",
+      "And in “Sayings”, add photos of your people and let each one say a line."
     ]
   }
 }

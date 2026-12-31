@@ -113,7 +113,9 @@ async function sayDaily(env, now) {
 // When news.json on the site gets a new id, tell each device once: 15 a minute, and only between 11 am and 9 pm in Cairo
 async function tell(env, when) {
   const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', hourCycle: 'h23' }).format(when));
-  if (hour < 11 || hour > 20) return;
+  // New Year's Eve: until midnight
+  const eve = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', day: '2-digit', month: '2-digit' }).format(when) === '31/12';
+  if (hour < 11 || hour > (eve ? 23 : 20)) return;
   const db = env.CARDS;
   if (new Date(when).getUTCMinutes() % 5 === 0) {
     const r = await fetch(SITE + '/news.json?t=' + when);
