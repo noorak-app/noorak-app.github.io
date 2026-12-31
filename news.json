@@ -1,23 +1,38 @@
 {
-  "id": 6,
-  "at": 1798746015745,
+  "id": 7,
+  "at": 1798750307640,
   "story": false,
   "ar": {
-    "push": "نورك لبس ثيم 2027 🎆 ومعاه 389 تهنئة لكل حبايبك. ادخل شوفه.",
+    "push": "نورك لبس 2027 🎆 ثيم جديد، و389 تهنئة، و11 خلفية، وخطوط وألوان لكروتك.",
     "items": [
-      "نورك لبس ثيم 2027، بألعاب نارية وزهرتك في النص. لو تحب ترجّع شكلك القديم، دوس على القمر.",
-      "في «سنة جديدة 2027» هتلاقي 389 تهنئة: للعيلة، ولحماتك، ولصحابك، وللشغل. اختار «مني» أو «إحنا سوا» أو «مننا كلنا».",
-      "ابعت تهنئتك دلوقتي، أو حدد ميعاد توصل فيه لوحدها للي متوصّلين بيك.",
-      "وفي «حِكم»، حط صور ناسك وكل واحد فيهم يقول حكمة."
+      "كروت 2027 بقى ليها 11 خلفية: القاهرة، والبلالين، والتورتة، والألعاب النارية، وغيرهم.",
+      "اكتب كارتك على ذوقك: 14 خط و15 اختيار للون، من زرار «الخط واللون».",
+      "عايز تغيّر شكل نورك؟ دوس على القمر أو الشمس. وعايز تبعت رسالة؟ دوس على الزهرة."
     ]
   },
   "en": {
-    "push": "Noor’k is dressed for 2027 🎆 with 389 greetings for everyone you love. Come and see.",
+    "push": "Noor’k is dressed for 2027 🎆 A new look, 389 greetings, 11 backgrounds, and fonts and colors for your cards.",
     "items": [
-      "Noor’k has a 2027 look, with fireworks around your lotus. To go back to your old look, tap the moon.",
-      "“New Year 2027” has 389 greetings, for family, in-laws, friends and work. Choose “From me”, “Us together” or “From all of us”.",
-      "Send your greeting now, or set a time and it will reach the people connected to you by itself.",
-      "And in “Sayings”, add photos of your people and let each one say a line."
+      "2027 cards now have 11 backgrounds: Cairo, balloons, a cake, fireworks and more.",
+      "Make your card yours: 14 fonts and 15 color choices, under “Font & color”.",
+      "Want to change how Noor’k looks? Tap the moon or the sun. Want to send a message? Tap the lotus."
     ]
-  }
+  },
+  "old": [
+    {
+      "id": 6,
+      "ar": [
+        "نورك لبس ثيم 2027، بألعاب نارية وزهرتك في النص. لو تحب ترجّع شكلك القديم، دوس على القمر.",
+        "في «سنة جديدة 2027» هتلاقي 389 تهنئة: للعيلة، ولحماتك، ولصحابك، وللشغل. اختار «مني» أو «إحنا سوا» أو «مننا كلنا».",
+        "ابعت تهنئتك دلوقتي، أو حدد ميعاد توصل فيه لوحدها للي متوصّلين بيك.",
+        "وفي «حِكم»، حط صور ناسك وكل واحد فيهم يقول حكمة."
+      ],
+      "en": [
+        "Noor’k has a 2027 look, with fireworks around your lotus. To go back to your old look, tap the moon.",
+        "“New Year 2027” has 389 greetings, for family, in-laws, friends and work. Choose “From me”, “Us together” or “From all of us”.",
+        "Send your greeting now, or set a time and it will reach the people connected to you by itself.",
+        "And in “Sayings”, add photos of your people and let each one say a line."
+      ]
+    }
+  ]
 }

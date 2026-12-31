@@ -12,7 +12,12 @@ from zoneinfo import ZoneInfo
 n=json.load(open('news.json',encoding='utf8'))
 # "at": when the update notification starts going out (11 am - 9 pm Cairo). Set by itself whenever "id" goes up
 old=json.loads(subprocess.run(['git','show','HEAD:news.json'],capture_output=True,text=True).stdout or '{}')
+# Every update is announced (Mahdy, 31 Dec 2026): raise "id" in news.json, or QUIET=1 when nothing changes for people
+import os,sys
+if n['id']==old.get('id') and os.environ.get('QUIET')!='1':sys.exit('news.json: write the update and raise "id", or use QUIET=1')
 if n['id']!=old.get('id'):
+    # "old": the last updates, so whoever missed some sees them together
+    if old.get('id'):n['old']=([{'id':old['id'],'ar':old['ar']['items'],'en':old['en']['items']}]+old.get('old',[]))[:3]
     z=ZoneInfo('Africa/Cairo');d=datetime.datetime.now(z)
     if not 11<=d.hour<=(23 if (d.month,d.day)==(12,31) else 20):d=(d+datetime.timedelta(days=d.hour>20)).replace(hour=11,minute=0,second=0,microsecond=0)
     n['at']=int(d.timestamp()*1000);open('news.json','w',encoding='utf8').write(json.dumps(n,ensure_ascii=False,indent=2)+'\n')
