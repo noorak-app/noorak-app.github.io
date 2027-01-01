@@ -12,7 +12,8 @@ from zoneinfo import ZoneInfo
 n=json.load(open('news.json',encoding='utf8'))
 # "at": when the update notification starts going out (11 am - 9 pm Cairo). Set by itself whenever "id" goes up
 old=json.loads(subprocess.run(['git','show','HEAD:news.json'],capture_output=True,text=True).stdout or '{}')
-# Every update is announced (Mahdy, 31 Dec 2026): raise "id" in news.json, or QUIET=1 when nothing changes for people
+# No update push unless Mahdy asks (1 Jan 2027): news.json keeps the last sent id, and "app" is the in-app list. Next pushed id: 10 or more
+# Before that: every update is announced (Mahdy, 31 Dec 2026): raise "id" in news.json, or QUIET=1 when nothing changes for people
 import os,sys
 if n['id']==old.get('id') and os.environ.get('QUIET')!='1':sys.exit('news.json: write the update and raise "id", or use QUIET=1')
 if n['id']!=old.get('id'):
@@ -22,7 +23,7 @@ if n['id']!=old.get('id'):
     if not 11<=d.hour<=(23 if (d.month,d.day)==(12,31) else 20):d=(d+datetime.timedelta(days=d.hour>20)).replace(hour=11,minute=0,second=0,microsecond=0)
     n['at']=int(d.timestamp()*1000);open('news.json','w',encoding='utf8').write(json.dumps(n,ensure_ascii=False,indent=2)+'\n')
 h=open('index.html',encoding='utf8').read()
-h,k=re.subn(r'const NEWS=.*?;//news',lambda m:'const NEWS='+json.dumps(n,ensure_ascii=False,separators=(',',':'))+';//news',h);assert k==1 and n['ar']['items'] and n['en']['items']
+h,k=re.subn(r'const NEWS=.*?;//news',lambda m:'const NEWS='+json.dumps(n.get('app') or n,ensure_ascii=False,separators=(',',':'))+';//news',h);assert k==1 and n['ar']['items'] and n['en']['items']
 open('index.html','w',encoding='utf8').write(h)
 E
 git add -A
