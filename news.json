@@ -1,62 +1,21 @@
 {
-  "id": 9,
-  "at": 1798753239001,
-  "story": false,
+  "id": 5,
+  "at": 1798448400000,
+  "story": true,
   "ar": {
-    "push": "اعمل شخصيتك الكرتونية من صورتك 🎨 وابعت بيها رسايلك! ومعاها 17 ثيم جديد و389 تهنئة 2027. ادخل جرّبها.",
+    "push": "نورك بقى له حكاية متحركة 🪷 ادخل شوفها واسمعها.",
     "items": [
-      "قسم «شخصيتي» الجديد: ارفع صورتك، ونورك يرسم شخصية كرتونية قريبة منك. ظبّط الشعر والعيون واللبس لحد ما تبقى شبهك.",
-      "ابعت بيها رسايل: بتسلّم، وبتضحك، وبتبعت قلب، وبتشرب قهوة، و10 أوضاع تانية.",
-      "صورتك بتتقري على موبايلك بس، ومش بتتحفظ ولا بتتبعت لحد."
+      "نورك بقى له حكاية متحركة بالمزيكا. دوس «تمام، شكرًا»، والزهرة هتحكيهالك.",
+      "تقدر تشوفها تاني في أي وقت من «حسابي»، عند «إيه حكاية نورك؟».",
+      "وفي «حكايات» 39 حكاية جديدة، عن تربية الولاد، والطموح، والعيلة."
     ]
   },
   "en": {
-    "push": "Make a cartoon character from your photo 🎨 and send messages with it! Plus 17 new themes and 389 greetings for 2027.",
+    "push": "Noor’k now has its own animated story 🪷 Come and watch it.",
     "items": [
-      "New “Avatar” section: upload your photo and Noor’k draws a cartoon character close to you. Adjust the hair, eyes and clothes until it looks like you.",
-      "Send messages with it: waving, laughing, sending a heart, having coffee, and 10 more poses.",
-      "Your photo is read on your phone only. It isn’t saved or sent to anyone."
+      "Noor’k now has its own animated story, with music. Tap “Got it” and the lotus will tell it to you.",
+      "Watch it again anytime from “Account”, under “What is Noor’k about?”.",
+      "And “Stories” has 39 new stories, on raising children, ambition and family."
     ]
-  },
-  "old": [
-    {
-      "id": 8,
-      "ar": [
-        "17 ثيم جديد: خان الخليلي، وبيوت النوبة، وقاع البحر، ورحلة فضا، وبستان مانجا، وغيرهم. دوس على «غيّر الثيم» واختار.",
-        "لراس السنة 4 ثيمات مخصوص: سنة 2027، وحفلة، وتلج، ودهب."
-      ],
-      "en": [
-        "17 new themes: Khan el-Khalili, Nubian houses, under the sea, a space trip, a mango orchard and more. Tap “Change theme” and choose.",
-        "Four of them are just for New Year: 2027, party, snow and gold."
-      ]
-    },
-    {
-      "id": 7,
-      "ar": [
-        "كروت 2027 بقى ليها 11 خلفية: القاهرة، والبلالين، والتورتة، والألعاب النارية، وغيرهم.",
-        "اكتب كارتك على ذوقك: 14 خط و15 اختيار للون، من زرار «الخط واللون».",
-        "عايز تغيّر شكل نورك؟ دوس على القمر أو الشمس. وعايز تبعت رسالة؟ دوس على الزهرة."
-      ],
-      "en": [
-        "2027 cards now have 11 backgrounds: Cairo, balloons, a cake, fireworks and more.",
-        "Make your card yours: 14 fonts and 15 color choices, under “Font & color”.",
-        "Want to change how Noor’k looks? Tap the moon or the sun. Want to send a message? Tap the lotus."
-      ]
-    },
-    {
-      "id": 6,
-      "ar": [
-        "نورك لبس ثيم 2027، بألعاب نارية وزهرتك في النص. لو تحب ترجّع شكلك القديم، دوس على القمر.",
-        "في «سنة جديدة 2027» هتلاقي 389 تهنئة: للعيلة، ولحماتك، ولصحابك، وللشغل. اختار «مني» أو «إحنا سوا» أو «مننا كلنا».",
-        "ابعت تهنئتك دلوقتي، أو حدد ميعاد توصل فيه لوحدها للي متوصّلين بيك.",
-        "وفي «حِكم»، حط صور ناسك وكل واحد فيهم يقول حكمة."
-      ],
-      "en": [
-        "Noor’k has a 2027 look, with fireworks around your lotus. To go back to your old look, tap the moon.",
-        "“New Year 2027” has 389 greetings, for family, in-laws, friends and work. Choose “From me”, “Us together” or “From all of us”.",
-        "Send your greeting now, or set a time and it will reach the people connected to you by itself.",
-        "And in “Sayings”, add photos of your people and let each one say a line."
-      ]
-    }
-  ]
+  }
 }
