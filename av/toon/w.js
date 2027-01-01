@@ -1,0 +1,3 @@
+// الرسم بالذكاء الاصطناعي على الجهاز (AnimeGAN2، رخصة MIT). بيشتغل في الخلفية عشان الشاشة ما تقفش
+importScripts('ort.wasm.min.js');ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths=new URL('./',location.href).href;
+const S={};onmessage=async e=>{const{id,m,x,w,h}=e.data;try{for(const k in S)if(k!==m){await S[k].release();delete S[k]}const s=S[m]||=await ort.InferenceSession.create(new URL(`toon-${m}.onnx`,location.href).href,{executionProviders:['wasm']});const r=await s.run({x:new ort.Tensor('float32',x,[1,3,h,w])}),y=r.y.data;postMessage({id,y},[y.buffer])}catch(q){postMessage({id,err:String(q)})}};
